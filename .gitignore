@@ -1,0 +1,28 @@
+# python
+__pycache__/
+*.py[cod]
+
+# virtual env
+venv/
+.venv/
+
+# env vars
+.env
+.env.*
+!.env.example
+
+# local db
+*.db
+*.sqlite
+*.sqlite3
+instance/
+
+# tests
+.pytest_cache/
+.coverage
+
+# editor / os
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/

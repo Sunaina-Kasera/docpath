@@ -1,0 +1,56 @@
+{% extends "base.html" %}
+{% block title %}Search: {{ query }} — DocPath{% endblock %}
+
+{% block content %}
+  <div class="detail-topbar">
+    <a href="{{ url_for('home') }}" class="back-link">&larr; Back to all health schemes</a>
+  </div>
+
+  <div class="card-panel">
+    <h1>Search results for "{{ query }}"</h1>
+    <p style="margin: 0; color: #475569;">
+      {% if matches %}
+        Found {{ matches|length }} matching health scheme(s). Click any card to open its full guide.
+      {% else %}
+        No built-in scheme matched "{{ query }}". You can pick a scheme from the dropdown or analyze custom policy text.
+      {% endif %}
+    </p>
+  </div>
+
+  {% if matches %}
+    <section class="schemes-grid">
+      {% for scheme in matches %}
+        <a href="{{ url_for('scheme_detail', slug=scheme.slug) }}" class="scheme-card">
+          <div>
+            <span class="pill">{{ scheme.category }}</span>
+            <h3>{{ scheme.name }}</h3>
+            <p>{{ scheme.tagline }}</p>
+          </div>
+          <div class="scheme-card-footer">
+            <span class="highlight-text">{{ scheme.coverage_highlight }}</span>
+            <span class="open-arrow">Read guide &rarr;</span>
+          </div>
+        </a>
+      {% endfor %}
+    </section>
+  {% else %}
+    <div class="card-panel">
+      <div class="form-field">
+        <label for="fallback-select">Browse all available schemes</label>
+        <select id="fallback-select" onchange="if (this.value) window.location.href = this.value;">
+          <option value="">-- Choose a scheme --</option>
+          {% for group_name, group_items in grouped_schemes.items() %}
+            <optgroup label="{{ group_name }}">
+              {% for scheme in group_items %}
+                <option value="{{ url_for('scheme_detail', slug=scheme.slug) }}">
+                  {{ scheme.name }}
+                </option>
+              {% endfor %}
+            </optgroup>
+          {% endfor %}
+        </select>
+      </div>
+      <a href="{{ url_for('analyze') }}" class="btn btn-primary">Analyze Custom Policy Text &rarr;</a>
+    </div>
+  {% endif %}
+{% endblock %}

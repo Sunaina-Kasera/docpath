@@ -1,0 +1,41 @@
+{% extends "base.html" %}
+{% block title %}Create Account — DocPath{% endblock %}
+
+{% block content %}
+  <div class="auth-wrap">
+    <div class="auth-card">
+      <h1>Create your account</h1>
+      <p class="auth-sub">Sign up once to search health schemes and save your policy summaries.</p>
+
+      {% if error %}
+        <div class="error-box">{{ error }}</div>
+      {% endif %}
+
+      <form method="POST" action="{{ url_for('register') }}">
+        <input type="hidden" name="next" value="{{ next_url }}" />
+
+        <div class="form-field">
+          <label for="name">Full Name</label>
+          <input type="text" id="name" name="name" value="{{ name }}" placeholder="Your name" required />
+        </div>
+
+        <div class="form-field">
+          <label for="email">Email</label>
+          <input type="email" id="email" name="email" value="{{ email }}" placeholder="you@example.com" required />
+        </div>
+
+        <div class="form-field">
+          <label for="password">Password (min 6 characters)</label>
+          <input type="password" id="password" name="password" placeholder="Choose a password" minlength="6" required />
+        </div>
+
+        <button type="submit" class="btn btn-primary" style="width: 100%;">Sign up &amp; continue</button>
+      </form>
+
+      <div class="auth-footer">
+        Already have an account?
+        <a href="{{ url_for('login', next=next_url) }}">Log in</a>
+      </div>
+    </div>
+  </div>
+{% endblock %}

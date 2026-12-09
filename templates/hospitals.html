@@ -1,0 +1,63 @@
+{% extends "base.html" %}
+{% block title %}Nearby Hospitals — DocPath{% endblock %}
+
+{% block content %}
+  <div class="scheme-portal">
+    <div class="detail-topbar">
+      <a href="{{ url_for('home') }}" class="back-link">&larr; Back to Home</a>
+    </div>
+
+    <section class="card-panel">
+      <h1>Find Nearby Hospitals</h1>
+      <p style="margin-top: 0; color: #475569;">
+        {% if specialist %}
+          Looking for <strong>{{ specialist }}</strong> care? Enter your city or locality below.
+        {% else %}
+          Search hospitals by city or locality. Live hospital listings and maps will connect via Google Places API in the next phase.
+        {% endif %}
+      </p>
+
+      <form method="GET" action="{{ url_for('hospitals') }}">
+        {% if specialist %}
+          <input type="hidden" name="specialist" value="{{ specialist }}" />
+        {% endif %}
+        <div class="form-field">
+          <label for="city">City or Area</label>
+          <div class="input-row">
+            <input
+              type="text"
+              id="city"
+              name="city"
+              value="{{ city }}"
+              placeholder="e.g. Jaipur, Delhi, Pune, Bengaluru..."
+              required
+            />
+            <button type="submit" class="btn btn-primary">Search Hospitals</button>
+          </div>
+        </div>
+      </form>
+    </section>
+
+    {% if hospitals %}
+      <div class="section-header">
+        <h2>Hospital Preview for "{{ city }}"</h2>
+        <span>Preview mode (Google Places API coming next)</span>
+      </div>
+
+      <section class="schemes-grid">
+        {% for h in hospitals %}
+          <div class="scheme-card">
+            <div>
+              <span class="pill">Preview</span>
+              <h3>{{ h.name }}</h3>
+              <p>{{ h.type }}</p>
+            </div>
+            <div class="scheme-card-footer">
+              <span style="color: #64748b;">{{ h.note }}</span>
+            </div>
+          </div>
+        {% endfor %}
+      </section>
+    {% endif %}
+  </div>
+{% endblock %}

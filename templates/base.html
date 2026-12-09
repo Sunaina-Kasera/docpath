@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>{% block title %}DocPath{% endblock %}</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}" />
+</head>
+<body>
+  <header class="navbar">
+    <div class="navbar-inner">
+      <a href="{{ url_for('home') }}" class="brand">
+        <span class="brand-mark">D</span>
+        <span class="brand-name">DocPath</span>
+      </a>
+
+      <nav class="nav-links">
+        <a href="{{ url_for('home') }}" class="nav-link {% if request.endpoint in ['home', 'scheme_detail', 'search'] %}active{% endif %}">
+          Schemes
+        </a>
+        <a href="{{ url_for('analyze') }}" class="nav-link {% if request.endpoint in ['analyze', 'view_result'] %}active{% endif %}">
+          Analyze Policy
+        </a>
+        <a href="{{ url_for('doctor_guide') }}" class="nav-link {% if request.endpoint == 'doctor_guide' %}active{% endif %}">
+          Doctor Guide
+        </a>
+        <a href="{{ url_for('hospitals') }}" class="nav-link {% if request.endpoint == 'hospitals' %}active{% endif %}">
+          Nearby Hospitals
+        </a>
+      </nav>
+
+      <div class="nav-right">
+        <form class="nav-search" method="GET" action="{{ url_for('search') }}">
+          <input type="text" name="q" placeholder="Search schemes..." aria-label="Search schemes" required />
+          <button type="submit" aria-label="Search">&#128269;</button>
+        </form>
+
+        <div class="nav-auth">
+          {% if current_user %}
+            <span class="user-pill">{{ current_user.name }}</span>
+            <a href="{{ url_for('logout') }}" class="btn btn-secondary btn-sm">Logout</a>
+          {% else %}
+            <a href="{{ url_for('login') }}" class="nav-link">Log in</a>
+            <a href="{{ url_for('register') }}" class="btn btn-primary btn-sm">Sign up</a>
+          {% endif %}
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <main class="main-wrap">
+    {% block content %}{% endblock %}
+  </main>
+
+  {% if show_disclaimer_popup %}
+    <div class="modal-backdrop" id="disclaimer-modal" role="dialog" aria-modal="true" aria-labelledby="disclaimer-title">
+      <div class="modal-card">
+        <h2 id="disclaimer-title">Medical Information Notice</h2>
+        <p>{{ disclaimer }}</p>
+        <button type="button" class="btn btn-primary" onclick="dismissDisclaimer()">I understand, continue</button>
+      </div>
+    </div>
+    <script>
+      (function () {
+        if (!sessionStorage.getItem("docpath_disclaimer_seen")) {
+          var modal = document.getElementById("disclaimer-modal");
+          if (modal) modal.classList.add("open");
+        }
+      })();
+      function dismissDisclaimer() {
+        sessionStorage.setItem("docpath_disclaimer_seen", "1");
+        var modal = document.getElementById("disclaimer-modal");
+        if (modal) modal.classList.remove("open");
+      }
+    </script>
+  {% endif %}
+
+  <footer class="footer">
+    <div class="footer-inner">
+      <strong>DocPath</strong>
+      <span class="footer-disclaimer"><strong>Medical Disclaimer:</strong> {{ disclaimer }}</span>
+    </div>
+  </footer>
+</body>
+</html>

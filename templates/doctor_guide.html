@@ -1,0 +1,155 @@
+{% extends "base.html" %}
+{% block title %}Doctor Guide — DocPath{% endblock %}
+
+{% block content %}
+  <div class="scheme-portal">
+    <section class="hero-card doc-unified-hero">
+      <div class="hero-copy" style="margin-bottom: 1.25rem;">
+        <h1>Doctor Guide</h1>
+        <p>
+          Tell us what's bothering you, and we'll guide you to the right doctor along with helpful health advice.
+        </p>
+      </div>
+
+      <form class="doc-explorer-box" method="POST" action="{{ url_for('doctor_guide') }}">
+        <div class="doc-input-wrap">
+          <input
+            type="text"
+            id="symptoms"
+            name="symptoms"
+            value="{{ symptom_text }}"
+            placeholder="Describe your symptom or health concern..."
+            required
+          />
+          <button
+            type="button"
+            class="doc-clear-btn"
+            title="Clear"
+            onclick="document.getElementById('symptoms').value=''; document.getElementById('symptoms').focus();"
+          >&times;</button>
+        </div>
+        <button type="submit" class="btn btn-primary" style="padding: 0.68rem 1.5rem;">Search</button>
+      </form>
+    </section>
+
+    {% if suggestion %}
+      <div class="doc-result-top">
+        <section class="panel-recommendation">
+          <h2 class="panel-heading">
+            <span class="heading-icon icon-blue">&#10022;</span>
+            Our Recommendation
+          </h2>
+
+          <div class="rec-body">
+            <div class="rec-illustration" aria-hidden="true">
+              {% if suggestion.icon == 'brain' %}
+                <svg width="64" height="64" viewBox="0 0 24 24" fill="none" stroke="#1d4ed8" stroke-width="1.6">
+                  <path d="M12 4a6 6 0 0 0-6 6c0 2 .9 3.8 2.3 5l.7 3h6l.7-3A6 6 0 0 0 12 4Z"/>
+                  <circle cx="13.5" cy="8.5" r="2.2" fill="#fca5a5" stroke="#ef4444"/>
+                </svg>
+              {% elif suggestion.icon == 'ear' %}
+                <svg width="64" height="64" viewBox="0 0 24 24" fill="none" stroke="#1d4ed8" stroke-width="1.6">
+                  <path d="M6 8.5a6.5 6.5 0 1 1 13 0c0 6-6 6-6 10a3.5 3.5 0 1 1-7 0"/>
+                  <path d="M15 8.5a2.5 2.5 0 0 0-5 0v1a2 2 0 1 1 0 4"/>
+                </svg>
+              {% elif suggestion.icon == 'heart' %}
+                <svg width="64" height="64" viewBox="0 0 24 24" fill="none" stroke="#e11d48" stroke-width="1.7">
+                  <path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z" fill="#ffe4e6"/>
+                </svg>
+              {% elif suggestion.icon == 'eye' %}
+                <svg width="64" height="64" viewBox="0 0 24 24" fill="none" stroke="#1d4ed8" stroke-width="1.7">
+                  <path d="M2 12s3.5-6 10-6 10 6 10 6-3.5 6-10 6-10-6-10-6Z"/>
+                  <circle cx="12" cy="12" r="3" fill="#bfdbfe"/>
+                </svg>
+              {% elif suggestion.icon == 'skin' %}
+                <svg width="64" height="64" viewBox="0 0 24 24" fill="none" stroke="#1d4ed8" stroke-width="1.7">
+                  <path d="M12 3l1.9 4.2L18 9.1l-4.1 1.9L12 15l-1.9-4-4.1-1.9 4.1-1.9L12 3z" fill="#dbeafe"/>
+                  <circle cx="18" cy="17" r="2.2" fill="#93c5fd"/>
+                  <circle cx="6.5" cy="17.5" r="1.5" fill="#93c5fd"/>
+                </svg>
+              {% else %}
+                <svg width="64" height="64" viewBox="0 0 24 24" fill="none" stroke="#1d4ed8" stroke-width="1.7">
+                  <path d="M4.8 2.3A.3.3 0 1 0 5 2H4a2 2 0 0 0-2 2v5a6 6 0 0 0 6 6v0a6 6 0 0 0 6-6V4a2 2 0 0 0-2-2h-1a.2.2 0 1 0 .3.3"/>
+                  <path d="M8 15v1a6 6 0 0 0 6 6v0a6 6 0 0 0 6-6v-4"/>
+                  <circle cx="20" cy="10" r="2"/>
+                </svg>
+              {% endif %}
+            </div>
+
+            <div>
+              <h3 class="rec-title">
+                You may need to consult a <span>{{ suggestion.specialist }}</span>
+              </h3>
+              <p class="rec-desc">{{ suggestion.description }}</p>
+              <div class="rec-symptoms">
+                <strong>Common Symptoms:</strong> {{ suggestion.common_symptoms }}
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <section class="panel-quick-tips">
+          <div>
+            <h2 class="panel-heading">
+              <span class="heading-icon icon-sky">&#128161;</span>
+              Quick Tips
+            </h2>
+            <ul class="check-list">
+              {% for tip in suggestion.quick_tips %}
+                <li>{{ tip }}</li>
+              {% endfor %}
+            </ul>
+          </div>
+
+          <a href="{{ url_for('hospitals', specialist=suggestion.specialist) }}" class="btn btn-outline">
+            &#128205; Find {{ suggestion.specialist }} Near Me
+          </a>
+        </section>
+      </div>
+
+      <div class="doc-bottom-grid">
+        <section class="panel-eligibility">
+          <h2 class="panel-heading">
+            <span class="heading-icon icon-green">&#10003;</span>
+            When to See a Doctor?
+          </h2>
+          <ul class="check-list">
+            {% for item in suggestion.when_to_see %}
+              <li>{{ item }}</li>
+            {% endfor %}
+          </ul>
+        </section>
+
+        <section class="panel-benefits">
+          <h2 class="panel-heading">
+            <span class="heading-icon icon-orange">&#9829;</span>
+            {{ suggestion.health_tips_title }}
+          </h2>
+          <ul class="warn-list">
+            {% for tip in suggestion.health_tips %}
+              <li>{{ tip }}</li>
+            {% endfor %}
+          </ul>
+        </section>
+
+        <section class="panel-faqs">
+          <h2 class="panel-heading">
+            <span class="heading-icon icon-purple">?</span>
+            FAQs
+          </h2>
+          {% for faq in suggestion.faqs %}
+            <details class="faq-item" {% if loop.first %}open{% endif %}>
+              <summary>{{ faq.q }}</summary>
+              <p>{{ faq.a }}</p>
+            </details>
+          {% endfor %}
+        </section>
+      </div>
+    {% endif %}
+
+    <div class="scheme-bottom-banner">
+      <span>Healthy India, Happy India</span>
+      <a href="{{ url_for('hospitals') }}" class="btn btn-primary btn-sm">Explore Nearby Hospitals &rarr;</a>
+    </div>
+  </div>
+{% endblock %}

@@ -1,0 +1,107 @@
+{% extends "base.html" %}
+{% block title %}Analyze Custom Policy — DocPath{% endblock %}
+
+{% block content %}
+  <div class="detail-topbar">
+    <a href="{{ url_for('home') }}" class="back-link">&larr; Back to Health Schemes</a>
+  </div>
+
+  <section class="card-panel">
+    <h1>Analyze Your Own Policy Text</h1>
+    <p style="margin-top: 0; color: #475569;">
+      Paste clauses from any insurance PDF, HR policy note, or scheme circular. When you submit,
+      DocPath opens a separate full-page breakdown and saves it to your local history.
+    </p>
+
+    <form method="POST" action="{{ url_for('analyze') }}">
+      <div class="form-field">
+        <label for="scheme_name">Policy or Scheme Name (optional)</label>
+        <input
+          type="text"
+          id="scheme_name"
+          name="scheme_name"
+          value="{{ scheme_name }}"
+          placeholder="e.g. Family Mediclaim, Ayushman Bharat, Corporate Plan..."
+        />
+      </div>
+
+      <div class="form-field">
+        <label for="policy_text">Policy / Scheme Text</label>
+        <textarea
+          id="policy_text"
+          name="policy_text"
+          placeholder="Paste your policy terms, exclusions, waiting periods, or claim rules here..."
+        >{{ policy_text }}</textarea>
+      </div>
+
+      <div class="presets">
+        <button type="button" class="btn btn-chip" onclick="loadSample('ayushman')">Sample: Ayushman Bharat</button>
+        <button type="button" class="btn btn-chip" onclick="loadSample('cghs')">Sample: CGHS</button>
+        <button type="button" class="btn btn-chip" onclick="loadSample('private')">Sample: Private Policy</button>
+      </div>
+
+      <div style="display: flex; gap: 0.75rem; flex-wrap: wrap;">
+        <button type="submit" class="btn btn-primary">Open Full Breakdown &rarr;</button>
+        <a href="{{ url_for('analyze') }}" class="btn btn-secondary">Reset</a>
+      </div>
+    </form>
+
+    {% if error %}
+      <div class="error-box">{{ error }}</div>
+    {% endif %}
+  </section>
+
+  {% if recent_queries %}
+    <div class="section-header">
+      <h2>Saved Policy Checks</h2>
+      <span>Click any saved check to open its dedicated page</span>
+    </div>
+
+    <section class="history-grid">
+      {% for item in recent_queries %}
+        <div class="history-card">
+          <div>
+            <div class="history-card-top">
+              <a class="history-title" href="{{ url_for('view_result', query_id=item.id) }}">
+                {{ item.scheme_name }}
+              </a>
+              <form method="POST" action="{{ url_for('remove_history', query_id=item.id) }}">
+                <input type="hidden" name="next" value="{{ url_for('analyze') }}" />
+                <button type="submit" class="btn btn-danger-ghost" title="Delete">Delete</button>
+              </form>
+            </div>
+            <div class="history-meta">{{ item.created_at }} · {{ item.ai_mode }}</div>
+            <p class="history-snippet">
+              {{ item.policy_text[:95] }}{% if item.policy_text|length > 95 %}...{% endif %}
+            </p>
+          </div>
+          <a class="back-link" href="{{ url_for('view_result', query_id=item.id) }}">Open full result &rarr;</a>
+        </div>
+      {% endfor %}
+    </section>
+  {% endif %}
+
+  <script>
+    const SAMPLES = {
+      ayushman: {
+        name: "Ayushman Bharat (PM-JAY)",
+        text: "Ayushman Bharat PM-JAY provides cashless hospitalization cover up to Rs 5 lakh per family per year at empanelled hospitals. Pre-existing diseases and ICU charges are covered under defined package rates. Non-medical items and cosmetic procedures are excluded."
+      },
+      cghs: {
+        name: "CGHS",
+        text: "CGHS beneficiaries can avail OPD consultation and medicines at CGHS wellness centres, plus cashless or reimbursed inpatient care at empanelled hospitals with proper referral."
+      },
+      private: {
+        name: "Family Health Plan",
+        text: "Covers hospitalization, daycare procedures, and emergency ambulance up to Rs 10 lakh. Pre-existing diseases have a 24-month waiting period. Room rent cap is 1% of sum insured per day and 10% co-pay applies for senior citizens."
+      }
+    };
+
+    function loadSample(key) {
+      const sample = SAMPLES[key];
+      if (!sample) return;
+      document.getElementById("scheme_name").value = sample.name;
+      document.getElementById("policy_text").value = sample.text;
+    }
+  </script>
+{% endblock %}

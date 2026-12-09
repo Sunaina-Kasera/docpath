@@ -1,138 +1,110 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>DocPath</title>
-  <style>
-    body {
-      font-family: system-ui, -apple-system, sans-serif;
-      max-width: 800px;
-      margin: 2rem auto;
-      padding: 0 1rem;
-      line-height: 1.6;
-      color: #1f2937;
-      background: #f9fafb;
-    }
-    .disclaimer {
-      background: #fef3c7;
-      border-left: 4px solid #d97706;
-      padding: 0.85rem 1rem;
-      border-radius: 6px;
-      margin-bottom: 1.25rem;
-      font-size: 0.92rem;
-    }
-    .card {
-      background: #ffffff;
-      border: 1px solid #e5e7eb;
-      border-radius: 8px;
-      padding: 1.25rem;
-      margin-bottom: 1.25rem;
-    }
-    textarea {
-      width: 100%;
-      min-height: 140px;
-      padding: 0.75rem;
-      border: 1px solid #d1d5db;
-      border-radius: 6px;
-      font-family: inherit;
-      font-size: 0.95rem;
-      box-sizing: border-box;
-    }
-    .actions {
-      margin-top: 0.75rem;
-      display: flex;
-      gap: 0.75rem;
-      flex-wrap: wrap;
-    }
-    button {
-      padding: 0.55rem 1rem;
-      border: none;
-      border-radius: 6px;
-      cursor: pointer;
-      font-size: 0.95rem;
-    }
-    .btn-primary {
-      background: #0f766e;
-      color: #ffffff;
-    }
-    .btn-secondary {
-      background: #e5e7eb;
-      color: #1f2937;
-    }
-    .error {
-      color: #b91c1c;
-      font-weight: 600;
-      margin-top: 0.75rem;
-    }
-    .mode-tag {
-      font-size: 0.8rem;
-      color: #4b5563;
-      font-weight: normal;
-    }
-  </style>
-</head>
-<body>
-  <h1>DocPath <span class="mode-tag">({{ ai_mode }} mode)</span></h1>
-  <p>Paste your health insurance or government scheme text (Ayushman Bharat, CGHS, etc.) to get a simple summary.</p>
+{% extends "base.html" %}
+{% block title %}DocPath — Healthcare &amp; Scheme Guide{% endblock %}
 
-  <div class="disclaimer">
-    <strong>Disclaimer:</strong> {{ disclaimer }}
-  </div>
-
-  <div class="card">
-    <form method="POST" action="/">
-      <label for="policy_text"><strong>Policy text</strong></label>
-      <textarea
-        id="policy_text"
-        name="policy_text"
-        placeholder="Paste your policy or scheme details here..."
-      >{{ policy_text }}</textarea>
-
-      <div class="actions">
-        <button type="submit" class="btn-primary">Simplify Policy</button>
-        <button type="button" class="btn-secondary" onclick="fillSample()">Try sample text</button>
-      </div>
-    </form>
-
-    {% if error %}
-      <p class="error">{{ error }}</p>
-    {% endif %}
-  </div>
-
-  {% if result %}
-    <div class="card">
-      <h2>Policy Summary</h2>
-      <p>{{ result.summary }}</p>
-
-      <h3>What is covered</h3>
-      <ul>
-        {% for item in result.covered %}
-          <li>{{ item }}</li>
-        {% endfor %}
-      </ul>
-
-      <h3>What is excluded / watch out for</h3>
-      <ul>
-        {% for item in result.excluded %}
-          <li>{{ item }}</li>
-        {% endfor %}
-      </ul>
-
-      <h3>How to claim</h3>
-      <ol>
-        {% for step in result.claim_steps %}
-          <li>{{ step }}</li>
-        {% endfor %}
-      </ol>
+{% block content %}
+  <section class="hero-card">
+    <div class="hero-copy">
+      <h1>Navigate health schemes and policies in simple language</h1>
+      <p>
+        Search any government health scheme by name or keyword, or browse the dropdown if you are unsure.
+        Detailed guides open on their own clean page.
+      </p>
     </div>
-  {% endif %}
 
-  <script>
-    function fillSample() {
-      document.getElementById("policy_text").value =
-        "Ayushman Bharat PM-JAY provides cashless hospitalization up to Rs 5 lakh per family per year at empanelled hospitals. Pre-existing diseases and ICU charges are covered as per package rates. Non-medical items and cosmetic procedures are excluded.";
-    }
-  </script>
-</body>
-</html>
+    <div class="explorer-box">
+      <form class="explorer-field" method="GET" action="{{ url_for('search') }}">
+        <label for="scheme-search">Search scheme or keyword</label>
+        <div class="input-row">
+          <input
+            type="text"
+            id="scheme-search"
+            name="q"
+            placeholder="Search health scheme..."
+            required
+          />
+          <button type="submit" class="btn btn-primary">Search</button>
+        </div>
+      </form>
+
+      <form class="explorer-field" method="GET" action="{{ url_for('search') }}">
+        <label for="scheme-dropdown">Or pick from all health schemes</label>
+        <div class="input-row">
+          <select id="scheme-dropdown" name="scheme" onchange="if (this.value) this.form.submit();">
+            <option value="">-- Select a health scheme --</option>
+            {% for group_name, group_items in grouped_schemes.items() %}
+              <optgroup label="{{ group_name }}">
+                {% for scheme in group_items %}
+                  <option value="{{ scheme.slug }}">
+                    {{ scheme.short_name }}
+                  </option>
+                {% endfor %}
+              </optgroup>
+            {% endfor %}
+          </select>
+        </div>
+      </form>
+    </div>
+
+    {% if not current_user %}
+      <div class="hero-hint">
+        Please <a href="{{ url_for('login') }}">log in</a> or <a href="{{ url_for('register') }}">create a free account</a> to search schemes and view detailed explanations.
+      </div>
+    {% endif %}
+  </section>
+
+  <section class="feature-row">
+    <a href="{{ url_for('analyze') }}" class="feature-tile">
+      <div>
+        <h3>Analyze Custom Policy</h3>
+        <p>Paste clauses from your private or employer health insurance to get a plain-language breakdown.</p>
+      </div>
+      <span class="tile-link">Open policy analyzer &rarr;</span>
+    </a>
+
+    <a href="{{ url_for('doctor_guide') }}" class="feature-tile">
+      <div>
+        <h3>Doctor Specialist Guide</h3>
+        <p>Not sure which specialist to visit? Enter general symptoms to see which type of doctor handles them.</p>
+      </div>
+      <span class="tile-link">Check doctor type &rarr;</span>
+    </a>
+
+    <a href="{{ url_for('hospitals') }}" class="feature-tile">
+      <div>
+        <h3>Nearby Hospitals</h3>
+        <p>Find government and empanelled hospitals by city or area (Google Places integration planned).</p>
+      </div>
+      <span class="tile-link">Explore hospitals &rarr;</span>
+    </a>
+  </section>
+
+  {% if current_user and recent_queries %}
+    <div class="section-header">
+      <h2>Your Recent Policy Checks</h2>
+      <span>Saved to your account · Click to reopen</span>
+    </div>
+
+    <section class="history-grid">
+      {% for item in recent_queries %}
+        <div class="history-card">
+          <div>
+            <div class="history-card-top">
+              <a class="history-title" href="{{ url_for('view_result', query_id=item.id) }}">
+                {{ item.scheme_name }}
+              </a>
+              <form method="POST" action="{{ url_for('remove_history', query_id=item.id) }}">
+                <input type="hidden" name="next" value="{{ url_for('home') }}" />
+                <button type="submit" class="btn btn-danger-ghost" title="Delete">Delete</button>
+              </form>
+            </div>
+            <div class="history-meta">{{ item.created_at }}</div>
+            <p class="history-snippet">
+              {{ item.policy_text[:95] }}{% if item.policy_text|length > 95 %}...{% endif %}
+            </p>
+          </div>
+          <a class="back-link" href="{{ url_for('view_result', query_id=item.id) }}">Open breakdown &rarr;</a>
+        </div>
+      {% endfor %}
+    </section>
+  {% endif %}
+{% endblock %}

@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>DocPath</title>
+  <style>
+    body {
+      font-family: system-ui, -apple-system, sans-serif;
+      max-width: 800px;
+      margin: 2rem auto;
+      padding: 0 1rem;
+      line-height: 1.6;
+      color: #1f2937;
+      background: #f9fafb;
+    }
+    .disclaimer {
+      background: #fef3c7;
+      border-left: 4px solid #d97706;
+      padding: 0.85rem 1rem;
+      border-radius: 6px;
+      margin-bottom: 1.25rem;
+      font-size: 0.92rem;
+    }
+    .card {
+      background: #ffffff;
+      border: 1px solid #e5e7eb;
+      border-radius: 8px;
+      padding: 1.25rem;
+      margin-bottom: 1.25rem;
+    }
+    textarea {
+      width: 100%;
+      min-height: 140px;
+      padding: 0.75rem;
+      border: 1px solid #d1d5db;
+      border-radius: 6px;
+      font-family: inherit;
+      font-size: 0.95rem;
+      box-sizing: border-box;
+    }
+    .actions {
+      margin-top: 0.75rem;
+      display: flex;
+      gap: 0.75rem;
+      flex-wrap: wrap;
+    }
+    button {
+      padding: 0.55rem 1rem;
+      border: none;
+      border-radius: 6px;
+      cursor: pointer;
+      font-size: 0.95rem;
+    }
+    .btn-primary {
+      background: #0f766e;
+      color: #ffffff;
+    }
+    .btn-secondary {
+      background: #e5e7eb;
+      color: #1f2937;
+    }
+    .error {
+      color: #b91c1c;
+      font-weight: 600;
+      margin-top: 0.75rem;
+    }
+    .mode-tag {
+      font-size: 0.8rem;
+      color: #4b5563;
+      font-weight: normal;
+    }
+  </style>
+</head>
+<body>
+  <h1>DocPath <span class="mode-tag">({{ ai_mode }} mode)</span></h1>
+  <p>Paste your health insurance or government scheme text (Ayushman Bharat, CGHS, etc.) to get a simple summary.</p>
+
+  <div class="disclaimer">
+    <strong>Disclaimer:</strong> {{ disclaimer }}
+  </div>
+
+  <div class="card">
+    <form method="POST" action="/">
+      <label for="policy_text"><strong>Policy text</strong></label>
+      <textarea
+        id="policy_text"
+        name="policy_text"
+        placeholder="Paste your policy or scheme details here..."
+      >{{ policy_text }}</textarea>
+
+      <div class="actions">
+        <button type="submit" class="btn-primary">Simplify Policy</button>
+        <button type="button" class="btn-secondary" onclick="fillSample()">Try sample text</button>
+      </div>
+    </form>
+
+    {% if error %}
+      <p class="error">{{ error }}</p>
+    {% endif %}
+  </div>
+
+  {% if result %}
+    <div class="card">
+      <h2>Policy Summary</h2>
+      <p>{{ result.summary }}</p>
+
+      <h3>What is covered</h3>
+      <ul>
+        {% for item in result.covered %}
+          <li>{{ item }}</li>
+        {% endfor %}
+      </ul>
+
+      <h3>What is excluded / watch out for</h3>
+      <ul>
+        {% for item in result.excluded %}
+          <li>{{ item }}</li>
+        {% endfor %}
+      </ul>
+
+      <h3>How to claim</h3>
+      <ol>
+        {% for step in result.claim_steps %}
+          <li>{{ step }}</li>
+        {% endfor %}
+      </ol>
+    </div>
+  {% endif %}
+
+  <script>
+    function fillSample() {
+      document.getElementById("policy_text").value =
+        "Ayushman Bharat PM-JAY provides cashless hospitalization up to Rs 5 lakh per family per year at empanelled hospitals. Pre-existing diseases and ICU charges are covered as per package rates. Non-medical items and cosmetic procedures are excluded.";
+    }
+  </script>
+</body>
+</html>
